@@ -23,6 +23,10 @@ dependencies = [
     "python-dotenv>=1.0",
     "dingtalk-stream>=0.24.0",
     "mcp>=1.26.0",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.19",
+    "pyjwt>=2.8",
+    "websockets>=12.0",
 ]
 
 [project.optional-dependencies]
@@ -33,6 +37,7 @@ dev = [
 
 [project.scripts]
 twinspark = "twinspark.cli:main"
+twinspark-daemon = "twinspark.daemon.main:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["twinspark"]

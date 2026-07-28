@@ -39,6 +39,9 @@ Endpoints
 * ``GET  /v1/sessions/{session_id}/messages``   -> session history.
 * ``GET  /v1/memory/search``                    -> recall durable facts.
 * ``GET  /v1/skills``                           -> list available skills.
+* ``/api/v1/*``                                 -> workspace orchestrator
+  (任务队列/状态机/双 WS 通道，见 :mod:`twinspark.orchestrator`，契约：
+  cogniflux docs/WORKSPACE_API.md)。
 """
 
 from __future__ import annotations
@@ -55,6 +58,11 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from twinspark.core.agent import Agent
+from twinspark.orchestrator import (
+    create_orchestrator_app,
+    orchestrator_shutdown,
+    orchestrator_startup,
+)
 from twinspark.skills.loader import SkillLoader
 
 logger = logging.getLogger(__name__)
@@ -187,6 +195,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.skill_loader = skill_loader
     logger.info("TwinSpark API started; agent and skill loader ready.")
 
+    # Orchestrator（workspace 协调后端）：建表 + 启动看护协程。
+    # mounted 子应用的 lifespan 不会被主应用自动执行，故在此显式初始化。
+    await orchestrator_startup(orchestrator_app)
+    logger.info("Workspace orchestrator ready at /api/v1/*.")
+
     # Conditionally start DingTalk Stream mode
     stream_manager = None
     try:
@@ -267,6 +280,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        # ---------- Orchestrator 关闭 ---------- #
+        try:
+            await orchestrator_shutdown(orchestrator_app)
+        except Exception:  # noqa: BLE001 - 尽力释放资源
+            logger.warning("Error stopping orchestrator", exc_info=True)
+
         # ---------- MCP 关闭 ---------- #
         # 优雅关闭所有 MCP 服务器连接，释放子进程和网络资源
         if mcp_manager:
@@ -297,6 +316,11 @@ app = FastAPI(
     description="HTTP interface for the TwinSpark agent (chat, memory, skills).",
     lifespan=lifespan,
 )
+
+# Workspace orchestrator（契约路径前缀 /api/v1）：以独立子应用挂载，
+# 拥有自己的异常处理器（统一错误体），不影响主应用既有端点。CORS 不开启。
+orchestrator_app = create_orchestrator_app()
+app.mount("/api", orchestrator_app)
 
 
 # --------------------------------------------------------------------------- #
