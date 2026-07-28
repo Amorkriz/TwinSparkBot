@@ -62,6 +62,27 @@ TwinSpark offers two ways to run (both implemented in later tasks):
   uvicorn twinspark.api:app
   ```
 
+- **Daemon** — 本机执行守护进程（连接协调后端，认领并执行 Agent CLI 任务）：
+
+  ```bash
+  SERVER_URL=http://127.0.0.1:8000 DAEMON_TOKEN=mdtt_xxx python -m twinspark.daemon
+  # 或安装后：twinspark-daemon
+  ```
+
+## Daemon 常驻（macOS launchd）
+
+仓库附带模板 `launchd/com.twinspark.daemon.plist`（不会被自动安装）：
+
+1. 编辑模板，替换 `__PYTHON__`（虚拟环境 Python 绝对路径）、`__SERVER_URL__`、`__DAEMON_TOKEN__`（`mdtt_` 前缀）；
+2. `cp launchd/com.twinspark.daemon.plist ~/Library/LaunchAgents/`；
+3. `launchctl load ~/Library/LaunchAgents/com.twinspark.daemon.plist`；
+4. 日志见 `/tmp/com.twinspark.daemon.{out,err}.log`；卸载用 `launchctl unload`。
+
+Daemon 行为：启动时探测本机 Agent CLI（`claude` / `codex` / `qoder`），经 WS
+`/api/v1/daemon/ws` 注册并心跳（15s）；WS 不可用时自动降级 3s 轮询
+`claim-tasks`；任务在 `~/twinspark_workspaces/<task-id>/workdir/` 隔离执行，
+进度留痕于 `logs/messages.jsonl`，完成 24h 后由 GC 自动清理。
+
 ## License
 
 MIT

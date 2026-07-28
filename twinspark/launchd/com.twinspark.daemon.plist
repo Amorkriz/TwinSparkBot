@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  TwinSpark Daemon launchd 模板（macOS 常驻）。
+
+  安装（不要直接使用本模板，先替换占位符）：
+    1. 替换 __PYTHON__ 为虚拟环境 Python 绝对路径（如
+       /Users/you/TwinSparkBot/.venv/bin/python）；
+    2. 替换 __SERVER_URL__ / __DAEMON_TOKEN__（mdtt_ 前缀）；
+    3. cp launchd/com.twinspark.daemon.plist ~/Library/LaunchAgents/
+    4. launchctl load ~/Library/LaunchAgents/com.twinspark.daemon.plist
+  卸载：launchctl unload ~/Library/LaunchAgents/com.twinspark.daemon.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.twinspark.daemon</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>-m</string>
+    <string>twinspark.daemon</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>SERVER_URL</key>
+    <string>__SERVER_URL__</string>
+    <key>DAEMON_TOKEN</key>
+    <string>__DAEMON_TOKEN__</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/com.twinspark.daemon.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/com.twinspark.daemon.err.log</string>
+</dict>
+</plist>
