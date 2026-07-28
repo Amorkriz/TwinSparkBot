@@ -1,0 +1,22 @@
+# 构建上下文瘦身：仅保留安装与运行所需文件
+.venv/
+venv/
+tests/
+spec/
+launchd/
+.idea/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.env
+*.db
+.git/
+.gitignore
+build/
+dist/
+*.egg-info/
+.dockerignore
+Dockerfile
+mcp-servers.yaml.example

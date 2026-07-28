@@ -17,3 +17,6 @@ venv/
 build/
 dist/
 *.egg-info/
+
+# IDE
+.idea/
