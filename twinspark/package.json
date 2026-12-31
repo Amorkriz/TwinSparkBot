@@ -1,0 +1,5 @@
+{
+	"dependencies": {
+		"@rive-app/react-canvas-lite": "^4.30.0"
+	}
+}

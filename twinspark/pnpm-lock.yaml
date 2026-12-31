@@ -1,0 +1,38 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@rive-app/react-canvas-lite':
+        specifier: ^4.30.0
+        version: 4.30.0(react@19.2.8)
+
+packages:
+
+  '@rive-app/canvas-lite@2.39.1':
+    resolution: {integrity: sha512-0TNYD2QKF9S0k9+eB1LtArTCrzXPdecEQnrjdg2EXGuF7sDVcpUDP5cU4Hjf6ZqcsA+y05pWe9srhl0tUFsSOw==}
+
+  '@rive-app/react-canvas-lite@4.30.0':
+    resolution: {integrity: sha512-Z2iQ/aiySIDpYW0KeepGxtB4uX6FzcuYs38dhnStp//oqHlsg8lG8XVB6kzPHAD2GRagn/LvoHT+c5oeBu2E9w==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
+
+  react@19.2.8:
+    resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
+    engines: {node: '>=0.10.0'}
+
+snapshots:
+
+  '@rive-app/canvas-lite@2.39.1': {}
+
+  '@rive-app/react-canvas-lite@4.30.0(react@19.2.8)':
+    dependencies:
+      '@rive-app/canvas-lite': 2.39.1
+      react: 19.2.8
+
+  react@19.2.8: {}
